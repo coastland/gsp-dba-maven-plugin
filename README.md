@@ -235,12 +235,23 @@ CSV形式で定義したデータを、データベースの指定したスキ�
 | 設定値                 | 必須  | 説明                                                                        |
 |:-----------------------|:-----:|:----------------------------------------------------------------------------|
 | dataDirectory          | ○     | データファイルの配置ディレクトリ。                                          |
-| specifiedEncodingFiles | ×     | データファイルの文字コードを指定する場合に設定。デフォルトは"Windows-31J"。 |
+| defaultEncoding        | ×     | データファイルのデフォルトの文字コード。デフォルトは"Windows-31J"。         |
+| specifiedEncodingFiles | ×     | ファイルごとに文字コードを指定する場合に設定。指定しないファイルにはdefaultEncodingが適用される。 |
 
+
+* defaultEncodingの指定方法
+
+データファイル全体の文字コードを変更する場合、以下の形式で文字コードを定義します。
+
+```xml
+<configuration>
+  <defaultEncoding>UTF-8</defaultEncoding>
+</configuration>
+```
 
 * specifiedEncodingFilesの指定方法
 
-データファイルの文字コードを指定する場合、以下の形式でファイル名と対応する文字コードを定義します。
+一部のデータファイルだけ文字コードを指定する場合、以下の形式でファイル名と対応する文字コードを定義します。
 
 ```xml
 <configuration>

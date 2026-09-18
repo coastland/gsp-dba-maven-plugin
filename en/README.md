@@ -239,12 +239,23 @@ Configuration items(Y:required N:optional)
 | Configuration value                 | Required  | Description                                                                                  |
 |:-----------------------|:-----:|:----------------------------------------------------------------------------|
 | dataDirectory          | Y     | Data file placement directory.                                          |
-| specifiedEncodingFiles | N     | Configure when specifying the character code of a data file. Default is "Windows-31J". |
+| defaultEncoding        | N     | Default character code of data files. Default is "Windows-31J". |
+| specifiedEncodingFiles | N     | Configure when specifying the character code for each data file. defaultEncoding is applied to the files not specified here. |
 
+
+* How to specify defaultEncoding
+
+When changing the character code of all data files, define the character code in the following format.
+
+```xml
+<configuration>
+  <defaultEncoding>UTF-8</defaultEncoding>
+</configuration>
+```
 
 * How to specify specifiedEncodingFiles
 
-When specifying the character code of a data file, define the file name and corresponding character code in the following format.
+When specifying the character code of only some data files, define the file name and corresponding character code in the following format.
 
 ```xml
 <configuration>

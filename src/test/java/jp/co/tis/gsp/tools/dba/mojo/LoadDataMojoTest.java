@@ -239,6 +239,117 @@ public class LoadDataMojoTest extends AbstractDdlMojoTest<LoadDataMojo> {
 	}
 
 	/**
+	 * パラメータ：defaultEncodingを指定しない場合のテスト。
+	 * 
+	 * <h4>検証内容</h4>
+	 * <ul>
+	 * <li>h2だけでテスト。</li>
+	 * <li>defaultEncodingとspecifiedEncodingFilesのいずれも指定しない。</li>
+	 * <li>csvファイルのエンコーディングをWindows-31Jにしてデータをロードする。</li>
+	 * </ul>
+	 * <h4>検証結果</h4>
+	 * <ul>
+	 * <li>テーブルの件数をテスト。</li>
+	 * <li>テーブルから取得した値が従来どおりWindows-31Jとして読み込まれた文字であることをテスト。</li>
+	 * </ul>
+	 * 
+	 * @throws Exception
+	 */
+	@Test
+	@TestDBPattern(testCase = "default_encoding", testDb = { TestDB.h2 })
+	public void testDefaultEncodingUnspecified() throws Exception {
+
+		// 指定されたケース及びテスト対象のDBだけループ
+		for (MojoTestFixture mf : mojoTestFixtureList) {
+
+			// テストケース対象プロジェクトのpom.xmlを取得
+			File pom = new File(getTestCaseDBPath(mf) + "/pom.xml");
+
+			ExecuteDdlMojoTest ddlTest = new ExecuteDdlMojoTest();
+			ddlTest.setUp();
+			ExecuteDdlMojo ddlMojo = ddlTest.lookupConfiguredMojo(pom, EXECUTE_DDL, mf.testDb);
+			ddlMojo.execute();
+
+			// pom.xmlより指定ゴールのMojoを取得し実行
+			LoadDataMojo mojo = this.lookupConfiguredMojo(pom, LOAD_DATA, mf.testDb);
+			assertThat(mf.testDb + ": ", mojo.defaultEncoding, is("Windows-31J"));
+			mojo.execute();
+
+			// 検証
+			String sql = "SELECT COUNT(*) FROM A_TABLE";
+			int cnt = 0;
+			cnt = DBTestUtil.getCount(sql, mojo.url, mojo.user, mojo.password);
+			assertThat(mf.testDb + ": ", cnt, is(1));
+
+			// Windows-31J文字チェック
+			sql = "SELECT TEST_NAME FROM A_TABLE";
+			String val = DBTestUtil.getValueOfSql(sql, mojo.url, mojo.user, mojo.password);
+
+			assertThat(mf.testDb + ": ", val, is("テスト"));
+		}
+	}
+
+	/**
+	 * パラメータ：defaultEncodingにUTF-8を指定した場合のテスト。
+	 * 
+	 * <h4>検証内容</h4>
+	 * <ul>
+	 * <li>h2だけでテスト。</li>
+	 * <li>defaultEncodingにUTF-8を設定し、specifiedEncodingFilesは指定しない。</li>
+	 * <li>全csvファイルのエンコーディングをUTF-8にしてデータをロードする。</li>
+	 * </ul>
+	 * <h4>検証結果</h4>
+	 * <ul>
+	 * <li>テーブルの件数をテスト。</li>
+	 * <li>各テーブルから取得した値が期待したUTF-8文字であることをテスト。</li>
+	 * </ul>
+	 * 
+	 * @throws Exception
+	 */
+	@Test
+	@TestDBPattern(testCase = "default_encoding_utf8", testDb = { TestDB.h2 })
+	public void testDefaultEncodingUtf8() throws Exception {
+
+		// 指定されたケース及びテスト対象のDBだけループ
+		for (MojoTestFixture mf : mojoTestFixtureList) {
+
+			// テストケース対象プロジェクトのpom.xmlを取得
+			File pom = new File(getTestCaseDBPath(mf) + "/pom.xml");
+
+			ExecuteDdlMojoTest ddlTest = new ExecuteDdlMojoTest();
+			ddlTest.setUp();
+			ExecuteDdlMojo ddlMojo = ddlTest.lookupConfiguredMojo(pom, EXECUTE_DDL, mf.testDb);
+			ddlMojo.execute();
+
+			// pom.xmlより指定ゴールのMojoを取得し実行
+			LoadDataMojo mojo = this.lookupConfiguredMojo(pom, LOAD_DATA, mf.testDb);
+			assertThat(mf.testDb + ": ", mojo.defaultEncoding, is("UTF-8"));
+			mojo.execute();
+
+			// 検証
+			String sql = "SELECT COUNT(*) FROM A_TABLE";
+			int cnt = 0;
+			cnt = DBTestUtil.getCount(sql, mojo.url, mojo.user, mojo.password);
+			assertThat(mf.testDb + ": ", cnt, is(1));
+
+			sql = "SELECT COUNT(*) FROM B_TABLE";
+			cnt = DBTestUtil.getCount(sql, mojo.url, mojo.user, mojo.password);
+			assertThat(mf.testDb + ": ", cnt, is(1));
+
+			// UTF-8文字チェック
+			sql = "SELECT TEST_NAME FROM A_TABLE";
+			String val = DBTestUtil.getValueOfSql(sql, mojo.url, mojo.user, mojo.password);
+
+			assertThat(mf.testDb + ": ", val, is("È"));
+
+			sql = "SELECT TEST_NAME FROM B_TABLE";
+			val = DBTestUtil.getValueOfSql(sql, mojo.url, mojo.user, mojo.password);
+
+			assertThat(mf.testDb + ": ", val, is("テスト"));
+		}
+	}
+
+	/**
 	 * パラメータ：onErrorの検証
 	 * 
 	 * <h4>検証内容</h4>
