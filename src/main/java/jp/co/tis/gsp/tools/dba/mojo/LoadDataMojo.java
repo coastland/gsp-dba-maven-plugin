@@ -56,14 +56,29 @@ public class LoadDataMojo extends AbstractDbaMojo {
     @SuppressWarnings("rawtypes")
     protected Map specifiedEncodingFiles;
 
-    final Charset SJIS = Charset.forName("Windows-31J");
+    /**
+     * Default character code of data files.
+     * <p>
+     * Applied to the files which are not enumerated in specifiedEncodingFiles.
+     * Default value is: Windows-31J.
+     * </p>
+     * <p>
+     * ex.)
+     * 
+     * <pre>
+     * &lt;defaultEncoding&gt;UTF-8&lt;/defaultEncoding&gt;
+     * </pre>
+     * </p>
+     */
+    @Parameter(property = "gsp-dba.defaultEncoding", defaultValue = "Windows-31J")
+    protected String defaultEncoding;
 
     @Override
     protected void executeMojoSpec() throws MojoExecutionException, MojoFailureException {
 
-        CsvLoader dataLoader = new CsvLoader(url, driver, schema, adminUser, adminPassword, dataDirectory, SJIS,
-                specifiedEncodingFiles, onError, getLog());
         try {
+            CsvLoader dataLoader = new CsvLoader(url, driver, schema, adminUser, adminPassword, dataDirectory,
+                    Charset.forName(defaultEncoding), specifiedEncodingFiles, onError, getLog());
             dataLoader.execute();
         } catch (Exception e) {
             throw new MojoExecutionException("CSVデータのロード処理で失敗しました:", e);
